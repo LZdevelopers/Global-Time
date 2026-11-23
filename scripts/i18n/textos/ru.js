@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "Назад в прошлое…",
   "era.voltandoAoPresente": "Возвращение в настоящее…",
   "era.voltarAoPresente": "Вернуться в настоящее",
+  "era.historia": "Раньше GlobalTime назывался Brasil Time.",
+  "era.historiaFim": "Вот как всё начиналось…",
   "inicio.titulo": "Точное время",
   "inicio.mudarFuso": "Сменить пояс",
   "inicio.cidadeOuFuso": "Город или часовой пояс",

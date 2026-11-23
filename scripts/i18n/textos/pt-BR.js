@@ -355,6 +355,8 @@ export default {
   "era.voltandoNoTempo": "Voltando no tempo…",
   "era.voltandoAoPresente": "Voltando para o presente…",
   "era.voltarAoPresente": "Voltar ao presente",
+  "era.historia": "Antes de virar GlobalTime, este site se chamava Brasil Time.",
+  "era.historiaFim": "Era assim no começo de tudo…",
 
   // ---- Página inicial --------------------------------------------------------
   "inicio.titulo": "Hora certa",

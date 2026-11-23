@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "Terug in de tijd…",
   "era.voltandoAoPresente": "Terug naar het heden…",
   "era.voltarAoPresente": "Naar het heden",
+  "era.historia": "Voordat deze site GlobalTime werd, heette hij Brasil Time.",
+  "era.historiaFim": "Zo zag het er in het begin uit…",
   "inicio.titulo": "Exacte tijd",
   "inicio.mudarFuso": "Tijdzone wijzigen",
   "inicio.cidadeOuFuso": "Stad of tijdzone",

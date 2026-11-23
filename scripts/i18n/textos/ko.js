@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "과거로 돌아가는 중…",
   "era.voltandoAoPresente": "현재로 돌아오는 중…",
   "era.voltarAoPresente": "현재로 돌아가기",
+  "era.historia": "GlobalTime이 되기 전, 이 사이트의 이름은 Brasil Time이었습니다.",
+  "era.historiaFim": "모든 것이 시작될 때는 이런 모습이었어요…",
   "inicio.titulo": "정확한 시간",
   "inicio.mudarFuso": "시간대 변경",
   "inicio.cidadeOuFuso": "도시 또는 시간대",

@@ -137,9 +137,31 @@ function criarCena(texto, passado) {
       </svg>
       <p class="maquina-tempo__texto"></p>
       <p class="maquina-tempo__data" aria-hidden="true"></p>
+      ${passado ? `<p class="maquina-tempo__historia"><span></span><span></span></p>` : ""}
     </div>`;
   cena.querySelector(".maquina-tempo__texto").textContent = texto;
-  return { elemento: cena, data: cena.querySelector(".maquina-tempo__data") };
+  const historia = cena.querySelector(".maquina-tempo__historia");
+  if (historia) {
+    const [antes, fim] = historia.children;
+    antes.textContent = t("era.historia");
+    fim.textContent = t("era.historiaFim");
+  }
+  return { elemento: cena, data: cena.querySelector(".maquina-tempo__data"), historia };
+}
+
+/** Espera `ms`, ou menos se a pessoa clicar ou apertar uma tecla (pular). */
+function esperarOuPular(cena, ms) {
+  return new Promise((resolver) => {
+    const fim = () => {
+      clearTimeout(id);
+      cena.removeEventListener("click", fim);
+      document.removeEventListener("keydown", fim);
+      resolver();
+    };
+    const id = setTimeout(fim, ms);
+    cena.addEventListener("click", fim);
+    document.addEventListener("keydown", fim);
+  });
 }
 
 /** Deixa o resto da página inerte enquanto a cena cobre a tela. */
@@ -176,6 +198,13 @@ async function viajar(paraOPassado) {
     } else {
       cena.data.textContent = formatarData(para);
       await esperar(900);
+    }
+
+    // Na ida, a explicação: o site já se chamou Brasil Time. Fica o tempo de
+    // ler (com ou sem movimento reduzido); clique ou tecla pulam.
+    if (cena.historia) {
+      cena.historia.classList.add("maquina-tempo__historia--visivel");
+      await esperarOuPular(cena.elemento, 3200);
     }
 
     // Clarão branco; a troca acontece por trás dele.

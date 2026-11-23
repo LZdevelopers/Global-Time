@@ -741,6 +741,9 @@ export const VERIFICACOES = {
         celula().click();
         await espera(500);
         const texto = document.querySelector(".maquina-tempo__texto")?.textContent;
+        await espera(2500);
+        const historia = document.querySelector(".maquina-tempo__historia--visivel")?.textContent ?? "";
+        const explicou = historia.includes("se chamava Brasil Time") && historia.includes("começo de tudo");
         await semCena();
         const era = document.documentElement.dataset.era;
         const salvo = localStorage.getItem("gt:era");
@@ -754,8 +757,8 @@ export const VERIFICACOES = {
         const textoVolta = document.querySelector(".maquina-tempo__texto")?.textContent;
         await semCena();
         const voltou = !document.documentElement.dataset.era && localStorage.getItem("gt:era") === null && !document.querySelector(".botao-presente") && document.title.includes("GlobalTime");
-        const ok = ignorouOutroPais && texto === "Voltando no tempo…" && era === "brasil-time" && salvo === "brasil-time" && nomeAntigo && nomeAtualOculto && titulo && focado && textoVolta === "Voltando para o presente…" && voltou;
-        return ok || { ignorouOutroPais, texto, era, salvo, nomeAntigo, nomeAtualOculto, titulo, focado, textoVolta, voltou };`,
+        const ok = ignorouOutroPais && texto === "Voltando no tempo…" && explicou && era === "brasil-time" && salvo === "brasil-time" && nomeAntigo && nomeAtualOculto && titulo && focado && textoVolta === "Voltando para o presente…" && voltou;
+        return ok || { ignorouOutroPais, texto, historia, era, salvo, nomeAntigo, nomeAtualOculto, titulo, focado, textoVolta, voltou };`,
     },
   ],
   "/calculadoras": [

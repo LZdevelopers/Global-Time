@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "समयमा पछाडि जाँदै…",
   "era.voltandoAoPresente": "वर्तमानमा फर्कँदै…",
   "era.voltarAoPresente": "वर्तमानमा फर्कनुहोस्",
+  "era.historia": "GlobalTime बन्नुअघि यो साइटको नाम Brasil Time थियो।",
+  "era.historiaFim": "सुरुमा सबै कुरा यस्तो देखिन्थ्यो…",
   "inicio.titulo": "सही समय",
   "inicio.mudarFuso": "समय क्षेत्र परिवर्तन गर्नुहोस्",
   "inicio.cidadeOuFuso": "सहर वा समय क्षेत्र",

@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "العودة بالزمن إلى الوراء…",
   "era.voltandoAoPresente": "العودة إلى الحاضر…",
   "era.voltarAoPresente": "ارجع إلى الحاضر",
+  "era.historia": "قبل أن يصبح GlobalTime، كان اسم هذا الموقع Brasil Time.",
+  "era.historiaFim": "هكذا كان كل شيء في البداية…",
   "inicio.titulo": "الوقت الدقيق",
   "inicio.mudarFuso": "تغيير المنطقة الزمنية",
   "inicio.cidadeOuFuso": "مدينة أو منطقة زمنية",

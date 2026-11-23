@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "時をさかのぼっています…",
   "era.voltandoAoPresente": "現在に戻っています…",
   "era.voltarAoPresente": "現在に戻る",
+  "era.historia": "GlobalTime は以前、Brasil Time という名前でした。",
+  "era.historiaFim": "すべての始まりは、こんな姿でした…",
   "inicio.titulo": "正確な時刻",
   "inicio.mudarFuso": "タイムゾーンを変更",
   "inicio.cidadeOuFuso": "都市またはタイムゾーン",

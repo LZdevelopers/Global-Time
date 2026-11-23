@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "A recuar no tempo…",
   "era.voltandoAoPresente": "A regressar ao presente…",
   "era.voltarAoPresente": "Voltar ao presente",
+  "era.historia": "Antes de ser GlobalTime, este site chamava-se Brasil Time.",
+  "era.historiaFim": "Era assim no início de tudo…",
   "inicio.titulo": "Hora certa",
   "inicio.mudarFuso": "Mudar fuso",
   "inicio.cidadeOuFuso": "Cidade ou fuso",

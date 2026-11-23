@@ -122,7 +122,9 @@ risco de perder dados), <kbd>Esc</kbd> fechar janelas e sair de modos,
 ## Easter egg: Brasil Time
 
 No `/calendario`, com o país **Brasil** selecionado, clicar em **29 de abril
-de 2026** mostra a animação "Voltando no tempo…" e troca o visual do site
+de 2026** mostra a animação "Voltando no tempo…" (as datas voltam até
+29/04/2026 e aparece a explicação de que o site já se chamou Brasil Time —
+clique ou tecla pulam a espera) e troca o visual do site
 inteiro pelo do antigo Brasil Time (nome, logo azul, cores, navbar e cartões
 da época), mantendo todas as ferramentas atuais. Um botão flutuante, "Voltar
 ao presente", desfaz a troca com a animação inversa.

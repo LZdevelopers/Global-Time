@@ -714,6 +714,8 @@ export default {
   "era.voltandoNoTempo": "正在回到过去…",
   "era.voltandoAoPresente": "正在返回现在…",
   "era.voltarAoPresente": "返回现在",
+  "era.historia": "在成为 GlobalTime 之前，这个网站叫 Brasil Time。",
+  "era.historiaFim": "一切刚开始时，它是这个样子的……",
   "inicio.titulo": "准确时间",
   "inicio.mudarFuso": "更改时区",
   "inicio.cidadeOuFuso": "城市或时区",
