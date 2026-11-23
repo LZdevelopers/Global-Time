@@ -1,10 +1,12 @@
 // Comportamentos comuns a todas as páginas: idioma, tema, painel de
-// ferramentas, ajuda de atalhos e registro do service worker (PWA).
+// ferramentas, ajuda de atalhos, easter egg do Brasil Time e registro do
+// service worker (PWA).
 
 import { idioma, trocarIdioma } from "../i18n/index.js";
 import { IDIOMA_PADRAO, prefixoIdioma } from "../i18n/idiomas.js";
 import { t } from "../i18n/estado.js";
 import { abrirAjudaAtalhos } from "./atalhos.js";
+import { iniciarEra } from "./era.js";
 import { avisar } from "./ui.js";
 
 const CHAVE_TEMA = "gt:tema";
@@ -206,6 +208,7 @@ function atualizarAno() {
 }
 
 iniciarTema();
+iniciarEra();
 iniciarSeletorIdioma();
 atualizarAno();
 iniciarPainelFerramentas();

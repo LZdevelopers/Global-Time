@@ -17,10 +17,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const PORTA = Number(process.env.PORT) || 3000;
 
-// Contas e eventos: sem Upstash configurado, o servidor local usa um
-// armazenamento em memória (apagado ao reiniciar) para permitir testar o
-// cadastro e o login. Em produção isso nunca acontece sozinho.
-if (!process.env.KV_REST_API_URL && !process.env.UPSTASH_REDIS_REST_URL) process.env.GT_ARMAZEM ??= "memoria";
 // Localização por IP simulada: "lat,lon,cidade,região,país".
 const IP_FALSO = (() => {
   const partes = (process.env.IP_FALSO || "").split(",").map((p) => p.trim());

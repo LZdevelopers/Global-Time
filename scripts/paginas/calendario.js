@@ -1,6 +1,6 @@
 // Calendário: visões anual (padrão), mensal e semanal com feriados da
 // localidade, pontos facultativos, datas comemorativas, contagens salvas e
-// eventos pessoais — na conta, quando há sessão, ou neste navegador.
+// eventos pessoais (guardados neste navegador).
 //
 // País: o Brasil usa os dados próprios do site (com estado e capital); os
 // outros países do relógio mundial vêm de /api/feriados, carregados por ano
@@ -14,8 +14,9 @@ import "../i18n/index.js";
 import { locale, t, urlLocal } from "../i18n/estado.js";
 import { aoMudarEmOutraAba, gravar, ler } from "../nucleo/armazenamento.js";
 import { classeMarca, classeSeloEvento, criarCalendario, legendaCalendario } from "../nucleo/calendario.js";
-import { abrirArmazemEventos, cadastrar, entrar, enviarLocaisParaConta, estadoConta, eventosLocais, excluirConta, sair } from "../nucleo/conta.js";
+import { DIA_BRASIL_TIME, viajarNoTempo } from "../nucleo/era.js";
 import { LIMITE_DESCRICAO, LIMITE_TITULO, ocorrencias } from "../nucleo/eventos.js";
+import { abrirEventosLocais } from "../nucleo/eventos-locais.js";
 import { eventosNoIntervalo } from "../nucleo/feriados.js";
 import {
   PAIS_COM_DADOS_PROPRIOS,
@@ -192,7 +193,11 @@ aoMudarEmOutraAba("contagem:lista", () => {
   redesenhar();
 });
 
-let armazem = { origem: "local", lista: eventosLocais() };
+const armazem = abrirEventosLocais();
+aoMudarEmOutraAba("eventos", () => {
+  armazem.recarregar();
+  redesenhar();
+});
 
 function eventosPessoais(inicio, fim) {
   return ocorrencias(armazem.lista, inicio, fim).map(({ juliano, evento }) => ({
@@ -227,6 +232,14 @@ const calendario = criarCalendario({
   sistema: sistemaPreferido(parametros.get("sistema")),
 });
 $("#areaCalendario").append(calendario.elemento);
+
+// Easter egg: com o Brasil selecionado, um clique em 29/04/2026 — os tempos do
+// Brasil Time — leva o site de volta ao visual antigo (scripts/nucleo/era.js).
+const julianoBrasilTime = diaJuliano(DIA_BRASIL_TIME.ano, DIA_BRASIL_TIME.mes, DIA_BRASIL_TIME.dia);
+calendario.elemento.addEventListener("click", (evento) => {
+  const dia = evento.target.closest("[data-juliano]");
+  if (dia && Number(dia.dataset.juliano) === julianoBrasilTime && ehBrasil()) viajarNoTempo();
+});
 
 // ---- Sistema de calendário ------------------------------------------------------------
 const selectSistema = $("#selectSistema");
@@ -346,7 +359,6 @@ function abrirEditor({ evento = null, juliano = calendario.estado.selecionado } 
   const descricao = el("textarea", { class: "entrada", rows: "3", maxlength: String(LIMITE_DESCRICAO), id: "eventoDescricao" });
   const anual = el("input", { type: "checkbox", id: "eventoAnual" });
   const erros = { titulo: erro(), data: erro(), hora: erro() };
-  const erroGeral = el("p", { class: "campo__erro", role: "alert", hidden: true });
 
   titulo.value = evento?.titulo ?? "";
   data.value = evento?.data ?? dataIso(d.ano, d.mes, d.dia);
@@ -361,8 +373,7 @@ function abrirEditor({ evento = null, juliano = calendario.estado.selecionado } 
     el("div", { class: "campos campos--2-fixo" }, campo(t("eventos.data"), data, erros.data), campo(t("eventos.hora"), hora, erros.hora)),
     campo(t("eventos.descricao"), descricao),
     el("label", { class: "opcao" }, anual, el("span", { class: "opcao__texto" }, el("strong", {}, t("eventos.anual")), el("span", {}, t("eventos.anualAjuda")))),
-    erroGeral,
-    el("p", { class: "texto-xs texto-fraco" }, t(armazem.origem === "conta" ? "eventos.salvoNaConta" : "eventos.salvoLocal")),
+    el("p", { class: "texto-xs texto-fraco" }, t("eventos.salvoLocal")),
   );
   const botaoSalvar = el("button", { type: "submit", class: "botao botao--primario", form: "formEvento" }, t("comum.salvar"));
   const acoes = [botaoSalvar];
@@ -375,22 +386,16 @@ function abrirEditor({ evento = null, juliano = calendario.estado.selecionado } 
 
   formulario.addEventListener("submit", async (e) => {
     e.preventDefault();
-    for (const no of [...Object.values(erros), erroGeral]) no.hidden = true;
-    botaoSalvar.setAttribute("aria-busy", "true");
-    const r = await armazem.salvar(
+    for (const no of Object.values(erros)) no.hidden = true;
+    const r = armazem.salvar(
       { titulo: titulo.value, data: data.value, hora: hora.value || null, descricao: descricao.value, anual: anual.checked },
       evento?.id,
     );
-    botaoSalvar.removeAttribute("aria-busy");
     if (!r.ok) {
-      for (const [nome, codigo] of Object.entries(r.erros ?? {})) {
+      for (const [nome, codigo] of Object.entries(r.erros)) {
         if (!erros[nome]) continue;
         erros[nome].textContent = t(`eventos.erro.${nome}.${codigo}`);
         erros[nome].hidden = false;
-      }
-      if (!r.erros) {
-        erroGeral.textContent = mensagemErro(r.erro);
-        erroGeral.hidden = false;
       }
       return;
     }
@@ -413,163 +418,12 @@ async function excluirEvento(evento) {
     perigo: true,
   });
   if (!ok) return;
-  const r = await armazem.excluir(evento.id);
-  if (!r.ok) return avisar(mensagemErro(r.erro));
+  armazem.excluir(evento.id);
   redesenhar();
   anunciar(t("eventos.excluido"));
 }
 
 $("#botaoNovoEvento").addEventListener("click", () => abrirEditor());
-
-// ---- Conta ------------------------------------------------------------------------------
-
-function mensagemErro(codigo) {
-  const chave = `conta.erro.${codigo}`;
-  const texto = t(chave);
-  return texto === chave ? t("conta.erro.interno") : texto;
-}
-
-let conta = null;
-
-function renderizarConta(estado) {
-  const texto = $("#contaTexto");
-  const acoes = $("#contaAcoes");
-  acoes.replaceChildren();
-  texto.removeAttribute("data-i18n");
-  if (estado.conta) {
-    definirTexto(texto, t("conta.conectada", { email: estado.conta.email }));
-    acoes.append(
-      el("button", { type: "button", class: "link-botao", onclick: encerrar }, t("conta.sair")),
-      el("button", { type: "button", class: "link-botao link-botao--perigo", onclick: abrirExclusao }, t("conta.excluir")),
-    );
-  } else if (estado.disponivel) {
-    definirTexto(texto, t("conta.soNavegador"));
-    acoes.append(el("button", { type: "button", class: "botao botao--secundario botao--pequeno", id: "botaoEntrar", onclick: abrirLogin }, t("conta.entrarOuCriar")));
-  } else {
-    definirTexto(texto, estado.offline ? t("conta.offline") : t("conta.indisponivel"));
-  }
-}
-
-async function carregarConta() {
-  const estado = await estadoConta();
-  conta = estado.conta;
-  armazem = await abrirArmazemEventos(conta);
-  renderizarConta(estado);
-  redesenhar();
-}
-
-function abrirLogin() {
-  let modo = "entrar";
-  const email = el("input", { class: "entrada", type: "email", autocomplete: "email", required: true, id: "contaEmail" });
-  const senha = el("input", { class: "entrada", type: "password", autocomplete: "current-password", required: true, minlength: "8", id: "contaSenha" });
-  const ajudaSenha = el("span", { class: "campo__ajuda" });
-  const erro = el("p", { class: "campo__erro", role: "alert", hidden: true });
-  const abas = el(
-    "div",
-    { class: "segmentado", role: "group", "aria-label": t("conta.titulo") },
-    ["entrar", "cadastrar"].map((m) => el("button", { type: "button", dataset: { modo: m }, "aria-pressed": String(m === modo) }, t(`conta.aba.${m}`))),
-  );
-  const formulario = el(
-    "form",
-    { class: "pilha", novalidate: true, id: "formConta" },
-    abas,
-    el("label", { class: "campo" }, el("span", { class: "campo__rotulo" }, t("conta.email")), email),
-    el("label", { class: "campo" }, el("span", { class: "campo__rotulo" }, t("conta.senha")), senha, ajudaSenha),
-    erro,
-    el("p", { class: "texto-xs texto-fraco" }, t("conta.privacidade")),
-  );
-  const botao = el("button", { type: "submit", class: "botao botao--primario", form: "formConta" });
-  const definirModo = (m) => {
-    modo = m;
-    for (const b of abas.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.modo === m));
-    botao.textContent = t(`conta.acao.${m}`);
-    senha.autocomplete = m === "cadastrar" ? "new-password" : "current-password";
-    ajudaSenha.textContent = m === "cadastrar" ? t("conta.senhaAjuda") : "";
-    erro.hidden = true;
-  };
-  abas.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-modo]");
-    if (b) definirModo(b.dataset.modo);
-  });
-  definirModo(modo);
-  const dialogo = criarDialogo({ titulo: t("conta.titulo"), conteudo: formulario, acoes: [botao] });
-
-  formulario.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    erro.hidden = true;
-    botao.setAttribute("aria-busy", "true");
-    const r = await (modo === "cadastrar" ? cadastrar : entrar)(email.value, senha.value);
-    botao.removeAttribute("aria-busy");
-    if (!r.ok) {
-      erro.textContent = mensagemErro(r.erro);
-      erro.hidden = false;
-      return;
-    }
-    senha.value = "";
-    dialogo.close();
-    await carregarConta();
-    avisar(t("conta.bemVindo"));
-    oferecerEnvioDosLocais();
-  });
-  dialogo.addEventListener("close", () => {
-    dialogo.remove();
-    $("#botaoEntrar")?.focus();
-  });
-  dialogo.showModal();
-  email.focus();
-}
-
-async function oferecerEnvioDosLocais() {
-  const locais = eventosLocais().length;
-  if (!locais || armazem.origem !== "conta") return;
-  const ok = await confirmar({
-    titulo: t("conta.enviarTitulo"),
-    mensagem: t("conta.enviarMensagem", { n: locais }),
-    confirmar: t("conta.enviar"),
-    cancelar: t("conta.manterLocal"),
-  });
-  if (!ok) return;
-  const r = await enviarLocaisParaConta(armazem);
-  redesenhar();
-  avisar(r.falhas ? t("conta.enviadosParcial", { n: r.enviados, falhas: r.falhas }) : t("conta.enviados", { n: r.enviados }));
-}
-
-async function encerrar() {
-  await sair();
-  await carregarConta();
-  avisar(t("conta.saiu"));
-}
-
-function abrirExclusao() {
-  const senha = el("input", { class: "entrada", type: "password", autocomplete: "current-password", required: true, id: "senhaExclusao" });
-  const erro = el("p", { class: "campo__erro", role: "alert", hidden: true });
-  const botao = el("button", { type: "submit", class: "botao botao--perigo", form: "formExclusao" }, t("conta.excluirDefinitivo"));
-  const formulario = el(
-    "form",
-    { class: "pilha", id: "formExclusao", novalidate: true },
-    el("p", { class: "texto-suave texto-pequeno" }, t("conta.excluirMensagem")),
-    el("label", { class: "campo" }, el("span", { class: "campo__rotulo" }, t("conta.senha")), senha),
-    erro,
-  );
-  const dialogo = criarDialogo({ titulo: t("conta.excluir"), conteudo: formulario, acoes: [botao] });
-  formulario.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    botao.setAttribute("aria-busy", "true");
-    const r = await excluirConta(senha.value);
-    botao.removeAttribute("aria-busy");
-    if (!r.ok) {
-      erro.textContent = mensagemErro(r.erro);
-      erro.hidden = false;
-      return;
-    }
-    dialogo.close();
-    await carregarConta();
-    avisar(t("conta.excluida"));
-  });
-  dialogo.addEventListener("close", () => dialogo.remove());
-  dialogo.showModal();
-  senha.focus();
-}
 
 // ---- Início ---------------------------------------------------------------------------------
 
@@ -581,7 +435,6 @@ calendario.definirHoje(hojeJuliano);
 calendario.mostrar(inicial);
 aplicarPais();
 mostrarDia(inicial);
-carregarConta();
 
 agendarPorSegundo((agora) => {
   const p = partesNoFuso(agora, fusoHoje());

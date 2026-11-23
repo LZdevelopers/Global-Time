@@ -1,9 +1,7 @@
 // Eventos pessoais do calendário (compromissos, aniversários, lembretes).
 //
-// Funções puras, sem DOM nem armazenamento: usadas pelo navegador (eventos
-// salvos localmente) e pelas Vercel Functions (eventos da conta), para que a
-// validação seja exatamente a mesma dos dois lados. Erros são códigos, não
-// textos — a interface traduz.
+// Funções puras, sem DOM nem armazenamento (o armazenamento local fica em
+// eventos-locais.js). Erros são códigos, não textos — a interface traduz.
 
 export const LIMITE_TITULO = 100;
 export const LIMITE_DESCRICAO = 1000;

@@ -47,8 +47,9 @@
     <header class="cabecalho">
       <div class="container cabecalho__conteudo">
         <a class="marca" href="/" aria-label="GlobalTime — página inicial" data-i18n-attr="aria-label:comum.marcaInicio">
-          <img class="marca__simbolo marca__simbolo--preto" src="/assets/marca/simbolo-preto.png" width="32" height="32" alt="" /><img class="marca__simbolo marca__simbolo--branco" src="/assets/marca/simbolo-branco.png" width="32" height="32" alt="" />
-          <span class="marca__nome">Global<span>Time</span></span>
+          <img class="marca__simbolo marca__simbolo--preto" src="/assets/marca/simbolo-preto.png" width="32" height="32" alt="" /><img class="marca__simbolo marca__simbolo--branco" src="/assets/marca/simbolo-branco.png" width="32" height="32" alt="" /><img class="marca__simbolo marca__simbolo--antigo" src="/assets/marca/brasil-time.png" width="32" height="32" alt="" loading="lazy" />
+          <span class="marca__nome so-era-atual">Global<span>Time</span></span>
+          <span class="marca__nome so-era-antiga">Brasil Time</span>
         </a>
         <nav class="nav-principal" aria-label="Principal" data-i18n-attr="aria-label:comum.navPrincipal">
           <a href="/" data-i18n="paginas.inicio.rotuloNav">Início</a>
@@ -148,8 +149,7 @@
                   de timestamp Unix.
                 </p>
                 <p>
-                  Tudo funciona no navegador, de graça e sem anúncios. Criar uma conta é opcional e serve só para
-                  guardar os seus eventos do calendário no servidor (veja <a href="#eventos-e-conta">Eventos e conta</a>).
+                  Tudo funciona no navegador, de graça, sem anúncios e sem cadastro.
                 </p>
               </section>
 
@@ -370,26 +370,14 @@
                 </p>
               </section>
 
-              <section id="eventos-e-conta">
-                <h2>Eventos e conta</h2>
+              <section id="eventos">
+                <h2>Eventos pessoais</h2>
                 <p>
                   Crie eventos com título, data, horário e descrição opcionais e a opção “Repetir todo ano”, para
                   aniversários (29 de fevereiro aparece em 28 de fevereiro nos anos não bissextos). Edite ou exclua
                   pelo painel do dia; dois cliques num dia (ou <kbd>Enter</kbd>) criam um evento nele.
                 </p>
-                <h3 id="sem-conta">Sem conta</h3>
                 <p>Os eventos ficam só neste navegador (armazenamento local). Apagar os dados do site os remove.</p>
-                <h3 id="com-conta">Com conta</h3>
-                <p>
-                  Com e-mail e senha, os eventos ficam no servidor e aparecem em qualquer aparelho em que você entrar.
-                  Ao entrar, o GlobalTime oferece levar para a conta os eventos que estavam só no navegador.
-                </p>
-                <ul>
-                  <li>A senha é guardada com <code>scrypt</code> e sal aleatório; o servidor nunca guarda a senha em si.</li>
-                  <li>A sessão usa um cookie <code>HttpOnly</code>, <code>SameSite=Lax</code> e <code>Secure</code>, válido por 30 dias.</li>
-                  <li>Tentativas de entrar são limitadas, e cada conta só acessa os próprios eventos.</li>
-                  <li>Ainda não há recuperação de senha por e-mail. Você pode excluir a conta e todos os eventos a qualquer momento, confirmando a senha.</li>
-                </ul>
               </section>
 
               <section id="feriados">
@@ -418,7 +406,7 @@
                 </p>
                 <p>
                   A <strong>sincronização precisa de internet</strong> e nunca vai para o cache — um horário guardado
-                  seria um horário errado. As contas e os eventos guardados na conta também precisam de conexão.
+                  seria um horário errado.
                   Quando há uma nova versão, aparece o aviso “Atualizar”.
                 </p>
               </section>
@@ -438,9 +426,8 @@
                 <h2>Privacidade</h2>
                 <ul>
                   <li>Sem anúncios, rastreadores ou análise de audiência. Fontes e ícones vêm do próprio site.</li>
-                  <li>Preferências (idioma, tema, fuso), cronômetros, alarmes, cidades, históricos e eventos sem conta ficam no <code>localStorage</code> do navegador.</li>
+                  <li>Preferências (idioma, tema, fuso), cronômetros, alarmes, cidades, históricos e eventos ficam no <code>localStorage</code> do navegador.</li>
                   <li>O idioma escolhido no seletor também fica no cookie <code>gt_idioma</code> (só o código do idioma, por um ano), para o site abrir direto na versão certa.</li>
-                  <li>Com conta, o servidor guarda apenas o e-mail, a senha protegida e os seus eventos.</li>
                   <li>A consulta de horário não envia dados pessoais nem cookies.</li>
                 </ul>
               </section>
@@ -457,7 +444,7 @@
                   <li><code>*.html</code> — páginas; cabeçalho, rodapé e metadados são mantidos por <code>dev/gerar.mjs</code> a partir de <code>dev/site.mjs</code>.</li>
                   <li><code>scripts/nucleo/</code> — lógica sem DOM (tempo, sincronização, calendário, eventos) e componentes.</li>
                   <li><code>scripts/paginas/</code> — um script por página. <code>scripts/i18n/</code> — idiomas e traduções.</li>
-                  <li><code>api/hora.js</code>, <code>api/conta.js</code>, <code>api/eventos.js</code> — funções; auxiliares em <code>api/_lib/</code>.</li>
+                  <li><code>api/hora.js</code>, <code>api/feriados.js</code>, <code>api/clima.js</code> — funções; auxiliares em <code>api/_lib/</code>.</li>
                   <li><code>sw.js</code> — service worker (pré-cache gerado).</li>
                 </ul>
               </section>
@@ -472,8 +459,7 @@ npm test                 # testes de unidade e das funções
 npm run test:navegador   # todas as páginas no Chrome/Edge (desktop e celular)
 npm run test:pwa         # service worker e uso offline</code></pre>
                 <p>
-                  No servidor local, as contas usam um armazenamento em memória (apagado ao reiniciar). Opções dos
-                  testes de navegador: <code>SO=/cronometro</code> (uma página), <code>FUSO=Asia/Tokyo</code>,
+                  Opções dos testes de navegador: <code>SO=/cronometro</code> (uma página), <code>FUSO=Asia/Tokyo</code>,
                   <code>TEMA=dark</code> e <code>INTEIRA=1</code> (captura da página inteira).
                 </p>
               </section>
@@ -481,15 +467,7 @@ npm run test:pwa         # service worker e uso offline</code></pre>
               <section id="implantacao">
                 <h2>Implantação na Vercel</h2>
                 <p>
-                  O projeto é publicado na Vercel como está. As contas de usuário precisam de um banco Redis: crie um
-                  <strong>Upstash Redis</strong> pelo Marketplace da Vercel (há plano gratuito) e conecte-o ao projeto.
-                  A Vercel cria as variáveis:
-                </p>
-                <pre><code>KV_REST_API_URL=…
-KV_REST_API_TOKEN=…</code></pre>
-                <p>
-                  Os nomes <code>UPSTASH_REDIS_REST_URL</code> e <code>UPSTASH_REDIS_REST_TOKEN</code> também são
-                  aceitos. Sem essas variáveis o site funciona normalmente e os eventos ficam só no navegador. Defina
+                  O projeto é publicado na Vercel como está, sem banco de dados nem variáveis obrigatórias. Defina
                   <code>SITE_URL</code> ao rodar <code>npm run gerar</code> para o endereço público usado no sitemap.
                 </p>
               </section>
@@ -500,30 +478,6 @@ KV_REST_API_TOKEN=…</code></pre>
                 <p>Devolve o horário do servidor em milissegundos, sem cache.</p>
                 <pre><code>curl https://SEU-DOMINIO/api/hora
 # {"timestamp":1792519155792}</code></pre>
-                <h3 id="api-conta">/api/conta</h3>
-                <p>
-                  <code>GET</code> informa se as contas estão disponíveis e qual conta está conectada.
-                  <code>POST</code> com <code>acao</code> igual a <code>cadastrar</code>, <code>entrar</code> ou
-                  <code>sair</code>; <code>DELETE</code> com a senha exclui a conta. Pedidos que mudam dados precisam
-                  de JSON e da mesma origem.
-                </p>
-                <pre><code>await fetch("/api/conta", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ acao: "entrar", email: "voce@exemplo.com", senha: "…" }),
-});</code></pre>
-                <h3 id="api-eventos">/api/eventos</h3>
-                <p>
-                  Com sessão aberta: <code>GET</code> lista, <code>POST</code> cria, <code>PUT ?id=</code> atualiza e
-                  <code>DELETE ?id=</code> exclui. Campos: <code>titulo</code>, <code>data</code>
-                  (<code>AAAA-MM-DD</code>), <code>hora</code> (<code>HH:MM</code>, opcional), <code>descricao</code> e
-                  <code>anual</code>.
-                </p>
-                <pre><code>await fetch("/api/eventos", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ titulo: "Aniversário", data: "2026-03-14", anual: true }),
-});</code></pre>
               </section>
 
               <section id="traducoes">
@@ -552,8 +506,7 @@ KV_REST_API_TOKEN=…</code></pre>
                   converter.
                 </p>
                 <p>
-                  Everything runs in the browser, free and without ads. Creating an account is optional and only serves
-                  to store your calendar events on the server (see <a href="#en-eventos-e-conta">Events and account</a>).
+                  Everything runs in the browser, free, without ads and without sign-up.
                 </p>
               </section>
 
@@ -775,26 +728,14 @@ KV_REST_API_TOKEN=…</code></pre>
                 </p>
               </section>
 
-              <section id="en-eventos-e-conta">
-                <h2>Events and account</h2>
+              <section id="en-eventos">
+                <h2>Personal events</h2>
                 <p>
                   Create events with a title, date, optional time and description, and the “Repeat every year” option, for
                   birthdays (February 29 appears on February 28 in non-leap years). Edit or delete them
                   from the day panel; double-clicking a day (or pressing <kbd>Enter</kbd>) creates an event on it.
                 </p>
-                <h3 id="en-sem-conta">Without an account</h3>
                 <p>Events are stored only in this browser (local storage). Clearing the site's data removes them.</p>
-                <h3 id="en-com-conta">With an account</h3>
-                <p>
-                  With an email and password, events are stored on the server and appear on any device you sign in on.
-                  When you sign in, GlobalTime offers to move the events that were only in the browser to your account.
-                </p>
-                <ul>
-                  <li>The password is stored with <code>scrypt</code> and a random salt; the server never stores the password itself.</li>
-                  <li>The session uses an <code>HttpOnly</code>, <code>SameSite=Lax</code> and <code>Secure</code> cookie, valid for 30 days.</li>
-                  <li>Sign-in attempts are rate-limited, and each account can only access its own events.</li>
-                  <li>There is no password recovery by email yet. You can delete your account and all its events at any time by confirming your password.</li>
-                </ul>
               </section>
 
               <section id="en-feriados">
@@ -823,7 +764,7 @@ KV_REST_API_TOKEN=…</code></pre>
                 </p>
                 <p>
                   <strong>Synchronization requires internet</strong> and is never cached — a stored time
-                  would be a wrong time. Accounts and events stored in an account also require a connection.
+                  would be a wrong time.
                   When a new version is available, the “Update” notice appears.
                 </p>
               </section>
@@ -843,9 +784,8 @@ KV_REST_API_TOKEN=…</code></pre>
                 <h2>Privacy</h2>
                 <ul>
                   <li>No ads, trackers or audience analytics. Fonts and icons are served from the site itself.</li>
-                  <li>Preferences (language, theme, time zone), stopwatches, alarms, cities, history and events without an account are kept in the browser's <code>localStorage</code>.</li>
+                  <li>Preferences (language, theme, time zone), stopwatches, alarms, cities, history and events are kept in the browser's <code>localStorage</code>.</li>
                   <li>The language chosen in the selector is also kept in the <code>gt_idioma</code> cookie (just the language code, for one year), so the site opens straight in the right version.</li>
-                  <li>With an account, the server stores only your email, your protected password and your events.</li>
                   <li>The time query sends no personal data or cookies.</li>
                 </ul>
               </section>
@@ -862,7 +802,7 @@ KV_REST_API_TOKEN=…</code></pre>
                   <li><code>*.html</code> — pages; header, footer and metadata are maintained by <code>dev/gerar.mjs</code> from <code>dev/site.mjs</code>.</li>
                   <li><code>scripts/nucleo/</code> — DOM-free logic (time, synchronization, calendar, events) and components.</li>
                   <li><code>scripts/paginas/</code> — one script per page. <code>scripts/i18n/</code> — languages and translations.</li>
-                  <li><code>api/hora.js</code>, <code>api/conta.js</code>, <code>api/eventos.js</code> — functions; helpers in <code>api/_lib/</code>.</li>
+                  <li><code>api/hora.js</code>, <code>api/feriados.js</code>, <code>api/clima.js</code> — functions; helpers in <code>api/_lib/</code>.</li>
                   <li><code>sw.js</code> — service worker (generated precache).</li>
                 </ul>
               </section>
@@ -877,8 +817,7 @@ npm test                 # unit and function tests
 npm run test:navegador   # all pages in Chrome/Edge (desktop and mobile)
 npm run test:pwa         # service worker and offline use</code></pre>
                 <p>
-                  On the local server, accounts use in-memory storage (cleared on restart). Browser test
-                  options: <code>SO=/cronometro</code> (a single page), <code>FUSO=Asia/Tokyo</code>,
+                  Browser test options: <code>SO=/cronometro</code> (a single page), <code>FUSO=Asia/Tokyo</code>,
                   <code>TEMA=dark</code> and <code>INTEIRA=1</code> (full-page screenshot).
                 </p>
               </section>
@@ -886,15 +825,7 @@ npm run test:pwa         # service worker and offline use</code></pre>
               <section id="en-implantacao">
                 <h2>Deploying to Vercel</h2>
                 <p>
-                  The project is deployed to Vercel as is. User accounts require a Redis database: create an
-                  <strong>Upstash Redis</strong> database from the Vercel Marketplace (there is a free plan) and connect it to the project.
-                  Vercel creates the variables:
-                </p>
-                <pre><code>KV_REST_API_URL=…
-KV_REST_API_TOKEN=…</code></pre>
-                <p>
-                  The names <code>UPSTASH_REDIS_REST_URL</code> and <code>UPSTASH_REDIS_REST_TOKEN</code> are also
-                  accepted. Without these variables the site works normally and events stay only in the browser. Set
+                  The project is deployed to Vercel as is, with no database or required variables. Set
                   <code>SITE_URL</code> when running <code>npm run gerar</code> to the public address used in the sitemap.
                 </p>
               </section>
@@ -905,30 +836,6 @@ KV_REST_API_TOKEN=…</code></pre>
                 <p>Returns the server time in milliseconds, uncached.</p>
                 <pre><code>curl https://YOUR-DOMAIN/api/hora
 # {"timestamp":1792519155792}</code></pre>
-                <h3 id="en-api-conta">/api/conta</h3>
-                <p>
-                  <code>GET</code> reports whether accounts are available and which account is signed in.
-                  <code>POST</code> with <code>acao</code> set to <code>cadastrar</code>, <code>entrar</code> or
-                  <code>sair</code>; <code>DELETE</code> with the password deletes the account. Requests that change data require
-                  JSON and the same origin.
-                </p>
-                <pre><code>await fetch("/api/conta", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ acao: "entrar", email: "you@example.com", senha: "…" }),
-});</code></pre>
-                <h3 id="en-api-eventos">/api/eventos</h3>
-                <p>
-                  With an active session: <code>GET</code> lists, <code>POST</code> creates, <code>PUT ?id=</code> updates and
-                  <code>DELETE ?id=</code> deletes. Fields: <code>titulo</code>, <code>data</code>
-                  (<code>AAAA-MM-DD</code>), <code>hora</code> (<code>HH:MM</code>, optional), <code>descricao</code> and
-                  <code>anual</code>.
-                </p>
-                <pre><code>await fetch("/api/eventos", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ titulo: "Birthday", data: "2026-03-14", anual: true }),
-});</code></pre>
               </section>
 
               <section id="en-traducoes">
@@ -955,7 +862,7 @@ KV_REST_API_TOKEN=…</code></pre>
     <!-- @rodape -->
     <footer class="rodape">
       <div class="container rodape__conteudo">
-        <span>© <span data-ano-atual>2026</span> GlobalTime · <span data-i18n="comum.por">por</span> <a href="https://lzdev.com.br/" rel="noopener">LZdev</a></span>
+        <span>© <span data-ano-atual>2026</span> <span class="so-era-atual">GlobalTime</span><span class="so-era-antiga">Brasil Time</span> · <span data-i18n="comum.por">por</span> <a href="https://lzdev.com.br/" rel="noopener">LZdev</a></span>
         <span class="rodape__links">
           <a href="/docs" data-i18n="comum.documentacao">Documentação</a>
           <button type="button" class="rodape__botao" data-abrir-atalhos data-i18n="comum.atalhos">Atalhos de teclado</button>

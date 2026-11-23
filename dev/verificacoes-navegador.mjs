@@ -720,30 +720,42 @@ export const VERIFICACOES = {
         return (salvo.length === 1 && salvo[0].anual && marcado && noPainel && editado === "Aniversário da Ana" && restante === null) || { salvo, marcado, noPainel, editado, restante };`,
     },
     {
-      nome: "cadastro, evento na conta e saída",
+      nome: "easter egg: 29/04/2026 no Brasil leva ao Brasil Time, e o botão volta ao presente",
       codigo: `
         const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-        for (let i = 0; i < 20 && !document.querySelector("#botaoEntrar"); i += 1) await espera(100);
-        if (!document.querySelector("#botaoEntrar")) return document.querySelector("#contaTexto").textContent;
-        const email = "teste" + Date.now() + "@exemplo.com";
-        document.querySelector("#botaoEntrar").click();
-        document.querySelector('[data-modo="cadastrar"]').click();
-        document.querySelector("#contaEmail").value = email;
-        document.querySelector("#contaSenha").value = "senha-de-teste-1";
-        document.querySelector("#formConta").requestSubmit();
-        for (let i = 0; i < 30 && !document.querySelector("#contaTexto").textContent.includes(email); i += 1) await espera(100);
-        const conectado = document.querySelector("#contaTexto").textContent.includes(email);
-        document.querySelector("#botaoNovoEvento").click();
-        document.querySelector("#eventoTitulo").value = "Na conta";
-        document.querySelector("#formEvento").requestSubmit();
-        await espera(400);
-        const naConta = (await (await fetch("/api/eventos")).json()).eventos?.length;
-        const local = localStorage.getItem("bt:eventos");
-        [...document.querySelectorAll("#contaAcoes .link-botao")].find((b) => b.textContent === "Sair").click();
-        for (let i = 0; i < 30 && !document.querySelector("#botaoEntrar"); i += 1) await espera(100);
-        const saiu = !!document.querySelector("#botaoEntrar");
-        const semSessao = (await fetch("/api/eventos")).status === 401;
-        return (conectado && naConta === 1 && local === null && saiu && semSessao) || { conectado, naConta, local, saiu, semSessao };`,
+        const semCena = async () => { for (let i = 0; i < 80 && document.querySelector(".maquina-tempo"); i += 1) await espera(100); };
+        const pais = document.querySelector("#selectPais");
+        const celula = () => document.querySelector('[data-juliano="' + Date.UTC(2026, 3, 29) / 86400000 + '"]');
+        // Outro país: nada acontece.
+        pais.value = [...pais.options].find((o) => o.value !== "BR")?.value ?? "BR";
+        pais.dispatchEvent(new Event("change"));
+        // Visão anual de hoje (2026), onde o dia está visível.
+        document.querySelector('[data-visao="ano"]')?.click();
+        [...document.querySelectorAll("#areaCalendario button")].find((b) => b.textContent.trim() === "Hoje")?.click();
+        celula()?.click();
+        await espera(300);
+        const ignorouOutroPais = pais.value === "BR" || !document.querySelector(".maquina-tempo");
+        await semCena();
+        pais.value = "BR";
+        pais.dispatchEvent(new Event("change"));
+        celula().click();
+        await espera(500);
+        const texto = document.querySelector(".maquina-tempo__texto")?.textContent;
+        await semCena();
+        const era = document.documentElement.dataset.era;
+        const salvo = localStorage.getItem("gt:era");
+        const nomeAntigo = getComputedStyle(document.querySelector(".cabecalho .so-era-antiga")).display !== "none";
+        const nomeAtualOculto = getComputedStyle(document.querySelector(".cabecalho .so-era-atual")).display === "none";
+        const titulo = document.title.includes("Brasil Time");
+        const botao = document.querySelector(".botao-presente");
+        const focado = document.activeElement === botao;
+        botao?.click();
+        await espera(500);
+        const textoVolta = document.querySelector(".maquina-tempo__texto")?.textContent;
+        await semCena();
+        const voltou = !document.documentElement.dataset.era && localStorage.getItem("gt:era") === null && !document.querySelector(".botao-presente") && document.title.includes("GlobalTime");
+        const ok = ignorouOutroPais && texto === "Voltando no tempo…" && era === "brasil-time" && salvo === "brasil-time" && nomeAntigo && nomeAtualOculto && titulo && focado && textoVolta === "Voltando para o presente…" && voltou;
+        return ok || { ignorouOutroPais, texto, era, salvo, nomeAntigo, nomeAtualOculto, titulo, focado, textoVolta, voltou };`,
     },
   ],
   "/calculadoras": [
@@ -844,7 +856,7 @@ export const VERIFICACOES = {
       codigo: `
         const links = [...document.querySelectorAll("#docsIndice a")];
         const quebrados = links.filter((a) => !document.querySelector(a.getAttribute("href"))).map((a) => a.getAttribute("href"));
-        const ids = ["sincronizacao", "precisao", "eventos-e-conta", "offline", "atalhos", "privacidade", "implantacao", "api"];
+        const ids = ["sincronizacao", "precisao", "eventos", "offline", "atalhos", "privacidade", "implantacao", "api"];
         const faltando = ids.filter((id) => !document.getElementById(id));
         return (links.length >= 20 && quebrados.length === 0 && faltando.length === 0) || { n: links.length, quebrados, faltando };`,
     },
@@ -852,12 +864,12 @@ export const VERIFICACOES = {
       nome: "busca filtra seções e só uma versão de idioma fica visível",
       codigo: `
         const busca = document.querySelector("#docsBusca");
-        busca.value = "upstash"; busca.dispatchEvent(new Event("input"));
+        busca.value = "site_url"; busca.dispatchEvent(new Event("input"));
         const visiveis = [...document.querySelectorAll("#docsIndice li")].filter((li) => !li.hidden).map((li) => li.textContent);
         busca.value = ""; busca.dispatchEvent(new Event("input"));
         const artigos = [...document.querySelectorAll("[data-docs-idioma]")].filter((a) => !a.hidden).length;
         const copiar = document.querySelectorAll("article:not([hidden]) pre .docs__copiar").length;
-        return (visiveis.length >= 1 && visiveis.length <= 3 && artigos === 1 && copiar >= 4) || { visiveis, artigos, copiar };`,
+        return (visiveis.length >= 1 && visiveis.length <= 3 && artigos === 1 && copiar >= 2) || { visiveis, artigos, copiar };`,
     },
   ],
   "/404": [

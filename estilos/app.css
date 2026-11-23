@@ -3127,7 +3127,7 @@ body:has(.inicio) .rodape {
   min-height: 100vh;
 }
 
-/* Painel do dia e área de conta */
+/* Painel do dia */
 .evento-dia {
   display: grid;
   gap: 0.125rem;
@@ -3169,12 +3169,6 @@ body:has(.inicio) .rodape {
 
 .detalhes-dia[open] > summary {
   margin-bottom: var(--e-2);
-}
-
-.conta-resumo {
-  display: grid;
-  gap: var(--e-2);
-  padding-inline: var(--e-1);
 }
 
 .barra-filtros--compacta {
@@ -5104,6 +5098,603 @@ body:has(.erro-404) .rodape {
   .painel-ferramentas,
   .botao,
   .avisos-flutuantes {
+    display: none !important;
+  }
+}
+
+/* ===== Era Brasil Time (easter egg) =====
+   O visual do antigo Brasil Time (até junho de 2026), ligado por
+   scripts/nucleo/era.js com data-era="brasil-time" na raiz: azul como cor da
+   marca, Inter em tudo, fundo em degradê, navbar branca com sublinhado no
+   link ativo, cartões com sombra e o relógio grande num cartão. Só muda a
+   aparência — o resto do sistema acompanha pelos tokens. */
+
+/* Nome e logo: o HTML traz os dois; aparece o da era em vigor. */
+.so-era-antiga,
+.marca__simbolo--antigo {
+  display: none;
+}
+
+:root[data-era="brasil-time"] .so-era-atual,
+:root[data-era="brasil-time"] .marca__simbolo--preto,
+:root[data-era="brasil-time"] .marca__simbolo--branco {
+  display: none;
+}
+
+:root[data-era="brasil-time"] .so-era-antiga {
+  display: inline;
+}
+
+:root[data-era="brasil-time"] .marca__simbolo--antigo {
+  display: block;
+}
+
+:root[data-era="brasil-time"] {
+  --cor-fundo: #f9fafb;
+  --cor-fundo-suave: #f3f6fb;
+  --cor-superficie: #ffffff;
+  --cor-superficie-2: #f3f4f6;
+  --cor-superficie-3: #e5e7eb;
+  --cor-borda: #e5e7eb;
+  --cor-borda-forte: #d1d5db;
+  --cor-tinta: #1f2937;
+  --cor-texto: #1f2937;
+  --cor-suave: #6b7280;
+  --cor-fraca: #6b7280;
+  --cor-marca: #3b82f6;
+  --cor-marca-hover: #1e40af;
+  --cor-sobre-marca: #ffffff;
+  --cor-acento: #3b82f6;
+  --cor-acento-hover: #1e40af;
+  --cor-acento-suave: #dbeafe;
+  --cor-sucesso: #10b981;
+  --cor-sucesso-suave: rgb(16 185 129 / 0.12);
+  --cor-perigo: #ef4444;
+  --cor-perigo-suave: rgb(239 68 68 / 0.12);
+  --cor-feriado: #ef4444;
+
+  --fonte-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --raio-sm: 0.5rem;
+  --raio: 0.625rem;
+  --raio-lg: 1rem;
+
+  --altura-cabecalho: 4.375rem;
+
+  --bt-azul-escuro: #1e40af;
+  --bt-fundo-inicio: #f0f9ff;
+  --bt-fundo-fim: #f9fafb;
+  --bt-sombra: 0 1px 3px rgb(0 0 0 / 0.08), 0 2px 6px rgb(0 0 0 / 0.06);
+  --bt-sombra-hover: 0 2px 8px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+:root[data-era="brasil-time"][data-theme="dark"] {
+  --cor-fundo: #0f172a;
+  --cor-fundo-suave: #0f172a;
+  --cor-superficie: #111827;
+  --cor-superficie-2: #162033;
+  --cor-superficie-3: #1e293b;
+  --cor-borda: #233046;
+  --cor-borda-forte: #334155;
+  --cor-tinta: #e5eefc;
+  --cor-texto: #e5eefc;
+  --cor-suave: #94a3b8;
+  --cor-fraca: #94a3b8;
+  --cor-marca: #3b82f6;
+  --cor-marca-hover: #60a5fa;
+  --cor-acento: #60a5fa;
+  --cor-acento-hover: #bfdbfe;
+  --cor-acento-suave: rgb(96 165 250 / 0.18);
+  --cor-sucesso: #34d399;
+  --cor-perigo: #f87171;
+  --cor-feriado: #f87171;
+
+  --bt-azul-escuro: #bfdbfe;
+  --bt-fundo-inicio: #020617;
+  --bt-fundo-fim: #0f172a;
+  --bt-sombra: 0 1px 3px rgb(2 6 23 / 0.55), 0 8px 24px rgb(2 6 23 / 0.35);
+  --bt-sombra-hover: 0 10px 28px rgb(2 6 23 / 0.45), 0 16px 40px rgb(2 6 23 / 0.35);
+}
+
+:root[data-era="brasil-time"] body {
+  background: linear-gradient(135deg, var(--bt-fundo-inicio) 0%, var(--bt-fundo-fim) 100%) fixed;
+}
+
+:root[data-era="brasil-time"] main {
+  animation: bt-surgir 0.5s ease-out;
+}
+
+/* Navbar da época: branca, com sombra, marca azul e link ativo sublinhado. */
+:root[data-era="brasil-time"] .cabecalho {
+  background: var(--cor-superficie);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  animation: bt-descer 0.4s ease-out;
+}
+
+:root[data-era="brasil-time"] .marca {
+  gap: 0.5rem;
+  color: var(--bt-azul-escuro);
+  font-size: 1.3rem;
+  letter-spacing: 0;
+  transition: color 0.2s ease;
+}
+
+:root[data-era="brasil-time"] .marca:hover {
+  color: var(--cor-marca);
+}
+
+:root[data-era="brasil-time"] .marca__simbolo--antigo {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.625rem;
+  box-shadow: 0 6px 16px rgb(30 64 175 / 0.22);
+}
+
+:root[data-era="brasil-time"] .nav-principal {
+  gap: 0;
+}
+
+:root[data-era="brasil-time"] .nav-principal a {
+  padding: 0.625rem 1rem;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 0.95rem;
+}
+
+:root[data-era="brasil-time"] .nav-principal a:hover {
+  color: var(--cor-marca);
+}
+
+:root[data-era="brasil-time"] .nav-principal a[aria-current="page"] {
+  background: none;
+  color: var(--cor-marca);
+  border-bottom-color: var(--cor-marca);
+}
+
+:root[data-era="brasil-time"] .pagina-topo h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Botões com cantos de 10 px que sobem no hover. */
+:root[data-era="brasil-time"] .botao {
+  border-radius: var(--raio);
+  letter-spacing: 0.02em;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+:root[data-era="brasil-time"] .botao--primario:hover:not(:disabled),
+:root[data-era="brasil-time"] .botao--secundario:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+}
+
+:root[data-era="brasil-time"] .botao--secundario {
+  background: var(--cor-superficie-2);
+  border-color: var(--cor-borda);
+}
+
+/* Cartões com sombra suave, como os da época. */
+:root[data-era="brasil-time"] .cartao {
+  box-shadow: var(--bt-sombra);
+  transition: box-shadow 0.3s ease;
+}
+
+:root[data-era="brasil-time"] .cartao:hover {
+  box-shadow: var(--bt-sombra-hover);
+}
+
+/* Números grandes em azul, bem pesados. */
+:root[data-era="brasil-time"] .visor {
+  color: var(--bt-azul-escuro);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+:root[data-era="brasil-time"] .visor__fracao {
+  color: inherit;
+  font-weight: inherit;
+}
+
+/* Página inicial: o relógio dentro de um cartão grande. */
+:root[data-era="brasil-time"] #visorDigital {
+  max-width: 100%;
+  padding: clamp(1.25rem, 5vh, 3.375rem) clamp(1.25rem, 6vw, 4.5rem);
+  border: 1px solid var(--cor-borda);
+  border-radius: 1.375rem;
+  background: var(--cor-superficie);
+  box-shadow: var(--bt-sombra);
+  transition: box-shadow 0.3s ease;
+}
+
+:root[data-era="brasil-time"] #visorDigital:hover {
+  box-shadow: var(--bt-sombra-hover);
+}
+
+:root[data-era="brasil-time"] .relogio__hora {
+  font-size: clamp(3rem, 12.5vw, 8.4rem);
+}
+
+:root[data-era="brasil-time"] .relogio__data {
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  color: var(--cor-suave);
+  letter-spacing: 0.03em;
+}
+
+:root[data-era="brasil-time"] .inicio-tela-cheia #visorDigital {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-era="brasil-time"] .inicio-tela-cheia .relogio__hora {
+  font-size: clamp(4.5rem, 21vw, 26rem);
+}
+
+/* Rodapé em degradê, centralizado; o espaço de baixo fica para o botão
+   "Voltar ao presente", que flutua no canto. */
+:root[data-era="brasil-time"] .rodape {
+  padding-bottom: 4.25rem;
+  background: linear-gradient(135deg, var(--cor-superficie) 0%, var(--cor-fundo-suave) 100%);
+  animation: bt-subir 0.4s ease-out;
+}
+
+:root[data-era="brasil-time"] .rodape__conteudo {
+  justify-content: center;
+  text-align: center;
+}
+
+@keyframes bt-surgir {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bt-descer {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes bt-subir {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Botão flutuante para sair da era antiga. */
+.botao-presente {
+  position: fixed;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem 0 0.875rem;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+  color: #ffffff;
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  line-height: 1;
+  box-shadow:
+    0 12px 28px -8px rgb(30 64 175 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  animation: bt-botao-entrar 0.6s var(--ease) both;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.botao-presente:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 32px -8px rgb(30 64 175 / 0.7),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.botao-presente:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -5px;
+}
+
+.botao-presente__icone {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 0.7s var(--ease);
+}
+
+.botao-presente:hover .botao-presente__icone {
+  transform: rotate(360deg);
+}
+
+.inicio-tela-cheia .botao-presente {
+  display: none;
+}
+
+@keyframes bt-botao-entrar {
+  from {
+    transform: translateY(1.5rem) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* A viagem no tempo: cena em tela cheia com vórtice, relógio girando, o
+   texto grande e as datas passando; termina num clarão branco, por trás do
+   qual o visual troca. */
+.maquina-tempo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(circle at 50% 45%, #1d3b8f 0%, #0a1230 45%, #02030a 100%);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.maquina-tempo--presente {
+  background: radial-gradient(circle at 50% 45%, #2b2d36 0%, #0b0b0d 55%, #000000 100%);
+}
+
+.maquina-tempo--visivel {
+  opacity: 1;
+}
+
+.maquina-tempo--saindo {
+  opacity: 0;
+  transition-duration: 0.7s;
+}
+
+.maquina-tempo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.maquina-tempo--clarao::after {
+  animation: mt-clarao 0.32s ease-in forwards;
+}
+
+.maquina-tempo__vortice {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+}
+
+.maquina-tempo__vortice span {
+  position: absolute;
+  width: 42vmax;
+  aspect-ratio: 1;
+  border: 2px solid rgb(147 197 253 / 0.5);
+  border-radius: 50%;
+  box-shadow:
+    0 0 40px rgb(59 130 246 / 0.35),
+    inset 0 0 40px rgb(59 130 246 / 0.25);
+  opacity: 0;
+  animation: mt-para-dentro 1.6s cubic-bezier(0.55, 0, 0.75, 0.4) infinite;
+}
+
+.maquina-tempo__vortice span:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.maquina-tempo__vortice span:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+.maquina-tempo__vortice span:nth-child(4) {
+  animation-delay: 1.2s;
+}
+
+.maquina-tempo--presente .maquina-tempo__vortice span {
+  border-color: rgb(255 255 255 / 0.35);
+  box-shadow:
+    0 0 40px rgb(255 255 255 / 0.12),
+    inset 0 0 40px rgb(255 255 255 / 0.08);
+  animation-name: mt-para-fora;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1);
+}
+
+.maquina-tempo__conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vh, 1.5rem);
+  padding: var(--margem-lateral);
+  text-align: center;
+  animation: mt-entrar 0.7s var(--ease) both;
+}
+
+.maquina-tempo__relogio {
+  width: clamp(5rem, 16vmin, 8.5rem);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgb(96 165 250 / 0.6));
+}
+
+.maquina-tempo--presente .maquina-tempo__relogio {
+  filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.35));
+}
+
+.maquina-tempo__mostrador {
+  fill: rgb(255 255 255 / 0.06);
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.maquina-tempo__marca {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.maquina-tempo__eixo {
+  fill: currentColor;
+}
+
+.maquina-tempo__ponteiro {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  animation: mt-anti-horario 2.4s linear infinite;
+}
+
+.maquina-tempo__ponteiro--hora {
+  stroke-width: 5;
+}
+
+.maquina-tempo__ponteiro--minuto {
+  stroke-width: 3.5;
+  animation-duration: 0.3s;
+}
+
+.maquina-tempo--presente .maquina-tempo__ponteiro {
+  animation-name: girar;
+}
+
+.maquina-tempo__texto {
+  max-width: 14ch;
+  font-family: "Inter", var(--fonte-texto);
+  font-size: clamp(2.25rem, 9vw, 7rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  text-shadow:
+    0 0 24px rgb(96 165 250 / 0.7),
+    0 0 64px rgb(59 130 246 / 0.5);
+}
+
+.maquina-tempo--presente .maquina-tempo__texto {
+  font-family: var(--fonte-display);
+  text-shadow:
+    0 0 24px rgb(255 255 255 / 0.35),
+    0 0 64px rgb(255 255 255 / 0.2);
+}
+
+.maquina-tempo__data {
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 0.35em 0.9em;
+  border: 1px solid rgb(191 219 254 / 0.3);
+  border-radius: var(--raio-pilula);
+  background: rgb(255 255 255 / 0.05);
+  color: rgb(219 234 254 / 0.92);
+  font-size: clamp(1.25rem, 4vw, 2.25rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.maquina-tempo--presente .maquina-tempo__data {
+  border-color: rgb(255 255 255 / 0.25);
+  color: rgb(255 255 255 / 0.9);
+}
+
+@keyframes mt-entrar {
+  from {
+    transform: scale(0.85);
+    filter: blur(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+}
+
+@keyframes mt-para-dentro {
+  0% {
+    transform: scale(3);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes mt-para-fora {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@keyframes mt-anti-horario {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes mt-clarao {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maquina-tempo__vortice {
+    display: none;
+  }
+}
+
+@media print {
+  .botao-presente,
+  .maquina-tempo {
     display: none !important;
   }
 }

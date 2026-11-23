@@ -187,8 +187,7 @@ async function main() {
         // Respostas de erro provocadas de propósito pelos testes não são falhas.
         const esperado =
           (e.url?.includes("/rota-que-nao-existe") && e.text.includes("404")) ||
-          (e.url?.includes("/api/hora") && e.text.includes("405")) ||
-          (e.url?.includes("/api/eventos") && e.text.includes("401"));
+          (e.url?.includes("/api/hora") && e.text.includes("405"));
         if (!esperado) {
           problemas.push(`log: ${e.text}${e.url ? ` (${e.url})` : ""}`);
         }

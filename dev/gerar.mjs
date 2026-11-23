@@ -46,8 +46,13 @@ const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const CHECAR = process.argv.includes("--checar");
 
 // Símbolo da marca: versão preta no tema claro e branca no escuro (o CSS
-// mostra só a do tema atual). A logo original fica em logos/.
-const SIMBOLO = `<img class="marca__simbolo marca__simbolo--preto" src="/assets/marca/simbolo-preto.png" width="32" height="32" alt="" /><img class="marca__simbolo marca__simbolo--branco" src="/assets/marca/simbolo-branco.png" width="32" height="32" alt="" />`;
+// mostra só a do tema atual). A logo original fica em logos/. A terceira é a
+// do antigo Brasil Time, mostrada só no easter egg (scripts/nucleo/era.js);
+// com loading="lazy" e escondida, o navegador nem a baixa fora dele.
+const SIMBOLO = `<img class="marca__simbolo marca__simbolo--preto" src="/assets/marca/simbolo-preto.png" width="32" height="32" alt="" /><img class="marca__simbolo marca__simbolo--branco" src="/assets/marca/simbolo-branco.png" width="32" height="32" alt="" /><img class="marca__simbolo marca__simbolo--antigo" src="/assets/marca/brasil-time.png" width="32" height="32" alt="" loading="lazy" />`;
+
+// Nome do site: o atual e, para o easter egg, o antigo (o CSS mostra um só).
+const NOME_SITE = `<span class="so-era-atual">GlobalTime</span><span class="so-era-antiga">Brasil Time</span>`;
 
 const icone = (nome, classe = "") =>
   `<svg class="icone${classe ? ` ${classe}` : ""}" aria-hidden="true" focusable="false"><use href="/assets/icones.svg#${nome}"/></svg>`;
@@ -161,7 +166,8 @@ function blocoCabecalho(pagina) {
       <div class="container cabecalho__conteudo">
         <a class="marca" href="/" aria-label="${escapar(ptBR["comum.marcaInicio"])}" data-i18n-attr="aria-label:comum.marcaInicio">
           ${SIMBOLO}
-          <span class="marca__nome">Global<span>Time</span></span>
+          <span class="marca__nome so-era-atual">Global<span>Time</span></span>
+          <span class="marca__nome so-era-antiga">Brasil Time</span>
         </a>
         <nav class="nav-principal" aria-label="${escapar(ptBR["comum.navPrincipal"])}" data-i18n-attr="aria-label:comum.navPrincipal">
           ${nav}
@@ -190,7 +196,7 @@ function blocoRodape() {
   const opcoes = IDIOMAS.map((i) => `<option value="${i.codigo}" lang="${i.codigo}">${escapar(i.nome)}</option>`).join("");
   return `    <footer class="rodape">
       <div class="container rodape__conteudo">
-        <span>© <span data-ano-atual>${new Date().getFullYear()}</span> GlobalTime · ${tr("comum.por")} <a href="${SITE.urlAutor}" rel="noopener">${SITE.autor}</a></span>
+        <span>© <span data-ano-atual>${new Date().getFullYear()}</span> ${NOME_SITE} · ${tr("comum.por")} <a href="${SITE.urlAutor}" rel="noopener">${SITE.autor}</a></span>
         <span class="rodape__links">
           ${tr("comum.documentacao", "a", ` href="/docs"`)}
           ${tr("comum.atalhos", "button", ` type="button" class="rodape__botao" data-abrir-atalhos`)}
@@ -407,6 +413,7 @@ const estaticos = [
   "/assets/icones.svg",
   "/assets/marca/simbolo-preto.png",
   "/assets/marca/simbolo-branco.png",
+  "/assets/marca/brasil-time.png",
   "/assets/icones/icone-192.png",
   "/assets/icones/icone-96.png",
   "/favicon.ico",

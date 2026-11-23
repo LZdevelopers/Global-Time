@@ -14,7 +14,8 @@ Relógio, cronômetro, temporizador, calendário com eventos, fusos horários e 
 - [Visão geral](#visão-geral)
 - [Ferramentas](#ferramentas)
 - [Idiomas e fusos](#idiomas-e-fusos)
-- [Contas e eventos](#contas-e-eventos)
+- [Eventos do calendário](#eventos-do-calendário)
+- [Easter egg: Brasil Time](#easter-egg-brasil-time)
 - [Identidade visual](#identidade-visual)
 - [Como executar localmente](#como-executar-localmente)
 - [Testes](#testes)
@@ -32,11 +33,10 @@ Relógio, cronômetro, temporizador, calendário com eventos, fusos horários e 
 ## Visão geral
 
 O GlobalTime (antes Brasil Time) é um site estático — HTML, CSS e JavaScript
-puro, sem framework e sem etapa de build — publicado na Vercel com cinco Vercel
-Functions: `api/hora.js` (sincronização do relógio), `api/conta.js` /
-`api/eventos.js` (contas opcionais para guardar eventos do calendário),
-`api/feriados.js` (feriados de outros países) e `api/clima.js` (clima,
-previsão e busca de cidades).
+puro, sem framework e sem etapa de build — publicado na Vercel com três Vercel
+Functions: `api/hora.js` (sincronização do relógio), `api/feriados.js`
+(feriados de outros países) e `api/clima.js` (clima, previsão e busca de
+cidades). Não há contas nem banco de dados.
 
 Princípios:
 
@@ -51,13 +51,11 @@ Princípios:
 - **Localizado desde a primeira visita:** idioma pelas preferências do
   navegador e hora no fuso do aparelho, ambos ajustáveis e salvos.
 - **Sem dependências em produção:** nenhuma biblioteca de terceiros. Serviços
-  externos: um Upstash Redis opcional (Marketplace da Vercel) para as contas e
-  APIs públicas gratuitas, sem chave, consultadas pelas Functions (o navegador
+  externos: só APIs públicas gratuitas, sem chave, consultadas pelas Functions (o navegador
   só fala com o próprio domínio): Nager.Date (feriados), Open-Meteo (clima e
   busca de cidades) e Nominatim/OpenStreetMap (nome do lugar a partir do GPS). As fontes (Inter e Plus Jakarta Sans, licença OFL) são auto-hospedadas.
-- **Privacidade:** sem rastreadores. Preferências, voltas, alarmes, históricos e
-  eventos sem conta ficam no `localStorage`; com conta, o servidor guarda só
-  e-mail, senha protegida (scrypt) e os eventos.
+- **Privacidade:** sem rastreadores e sem cadastro. Preferências, voltas,
+  alarmes, históricos e eventos ficam no `localStorage`.
 
 ## Ferramentas
 
@@ -72,7 +70,7 @@ Princípios:
 | `/despertador` | Alarmes com data, repetição semanal, fuso e som |
 | `/contagem` | Contagem regressiva para datas (Natal, Ano Novo, personalizadas) com link compartilhável |
 | `/feriados` | Feriados nacionais, estaduais e municipais (capitais), pontos facultativos, feriadões e exportação `.ics` |
-| `/calendario` | Calendário anual (padrão), mensal e semanal com feriados (Brasil com estados e capitais; outros países do relógio mundial pela Nager.Date), contagens e eventos pessoais (no navegador ou na conta) |
+| `/calendario` | Calendário anual (padrão), mensal e semanal com feriados (Brasil com estados e capitais; outros países do relógio mundial pela Nager.Date), contagens e eventos pessoais (salvos no navegador) |
 | `/clima` | Clima atual, próximas 48 h com gráfico, até 16 dias, chuva (chance, volume, períodos), vento, UV, nascer/pôr do sol; busca de cidades e localização do aparelho |
 | `/sol` | Nascer e pôr do sol, meio-dia solar, crepúsculo e duração do dia |
 | `/calculadoras` | Diferença entre datas, dias úteis com feriados, soma de dias, duração entre horários, conversão de unidades |
@@ -115,19 +113,27 @@ risco de perder dados), <kbd>Esc</kbd> fechar janelas e sair de modos,
   usuário pode escolher outro na página inicial (`scripts/nucleo/fuso-preferido.js`).
   O fuso só muda a exibição: o instante vem sempre do relógio sincronizado.
 
-## Contas e eventos
+## Eventos do calendário
 
-- Sem conta, os eventos do calendário ficam no navegador.
-- Com conta (e-mail e senha), ficam no Upstash Redis e aparecem em qualquer
-  aparelho. Senha com `scrypt` (N=2^16, r=8, p=2, sal por conta; contas
-  antigas são recalculadas no login); sessão em cookie `HttpOnly`,
-  `SameSite=Lax`, `Secure`, 30 dias, guardada como hash; limite de tentativas
-  por IP e por e-mail; pedidos que mudam dados exigem JSON e mesma origem;
-  cada conta só acessa a própria chave. A conta pode ser excluída com a senha.
-- Não há recuperação de senha por e-mail (exigiria um serviço de e-mail).
-- Sem as variáveis do Upstash, `/api/conta` responde `disponivel: false` e o
-  site segue só com eventos locais. No servidor local, um armazenamento em
-  memória é usado automaticamente.
+- Os eventos pessoais do calendário ficam só no navegador (`localStorage`,
+  chave `bt:eventos`), validados por `scripts/nucleo/eventos.js` e guardados
+  por `scripts/nucleo/eventos-locais.js`. Apagar os dados do site os remove.
+
+## Easter egg: Brasil Time
+
+No `/calendario`, com o país **Brasil** selecionado, clicar em **29 de abril
+de 2026** mostra a animação "Voltando no tempo…" e troca o visual do site
+inteiro pelo do antigo Brasil Time (nome, logo azul, cores, navbar e cartões
+da época), mantendo todas as ferramentas atuais. Um botão flutuante, "Voltar
+ao presente", desfaz a troca com a animação inversa.
+
+- Lógica e animações: `scripts/nucleo/era.js` (carregado por
+  `scripts/nucleo/pagina.js`); o calendário só chama `viajarNoTempo()`.
+- Visual: bloco "Era Brasil Time" no fim de `estilos/app.css`, todo sob
+  `:root[data-era="brasil-time"]` (tokens de cor e alguns componentes).
+- A escolha fica em `localStorage` (`gt:era`) e é aplicada antes da primeira
+  pintura por `scripts/tema-inicial.js`, sem piscar o visual atual.
+- Logo antiga: `assets/marca/brasil-time.png` (o favicon do Brasil Time).
 
 ## Identidade visual
 
@@ -234,15 +240,9 @@ npm run test:pwa        # service worker, pré-cache, offline e exclusão da API
    - Build Command: *(vazio)*
    - Output Directory: *(vazio — raiz do repositório)*
 3. Deploy. Os arquivos de `api/` viram as Functions `/api/hora`,
-   `/api/conta` e `/api/eventos` (`api/_lib/` não vira rota); o
+   `/api/feriados` e `/api/clima` (`api/_lib/` não vira rota); o
    `vercel.json` configura URLs limpas, redirecionamentos e cabeçalhos.
    `dev/` e `testes/` não são publicados (`.vercelignore`).
-4. **Contas (opcional):** em *Storage* / *Marketplace*, crie um **Upstash
-   Redis** (plano gratuito) e conecte ao projeto. A Vercel injeta
-   `KV_REST_API_URL` e `KV_REST_API_TOKEN` (também aceitamos
-   `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`). Faça um novo deploy.
-   Sem isso, tudo funciona e os eventos ficam só no navegador.
-
 Para atualizar: rode `npm test` e `npm run checar`, faça commit e push — a
 Vercel publica a cada push na branch de produção. Com a CLI: `vercel` (prévia)
 e `vercel --prod`.
@@ -255,7 +255,6 @@ curl -i -X POST https://SEU-DOMINIO/api/hora   # 405
 curl -I https://SEU-DOMINIO/cronometro         # 200 (URL limpa)
 curl -I https://SEU-DOMINIO/paginas/cronometro.html   # 308 → /cronometro
 curl -I https://SEU-DOMINIO/nao-existe         # 404 com a página personalizada
-curl -s https://SEU-DOMINIO/api/conta          # {"disponivel":true|false,"conta":null}
 curl -I https://brasil-time.vercel.app/feriados  # 308 → https://global-time.lzdev.com.br/feriados
 curl -I https://SEU-DOMINIO/ | grep -i robots  # nada (o domínio oficial é indexável)
 ```
@@ -377,7 +376,7 @@ plano pago.
 - Segurança em todas as rotas: CSP restritiva (`script-src 'self'`, sem
   scripts ou estilos inline), `X-Content-Type-Options`, `X-Frame-Options`,
   `Referrer-Policy`, `Permissions-Policy`, HSTS.
-- `/api/hora`, `/api/conta`, `/api/eventos`: `no-store` também no CDN;
+- `/api/hora`: `no-store` também no CDN;
   `/api/feriados` e `/api/clima` definem o próprio cache (CDN, nunca o navegador). `/sw.js`: `no-cache`.
   `/assets/fontes/*`: cache imutável de 1 ano. HTML, CSS e JS usam o padrão
   da Vercel (revalidação a cada acesso), para atualizações imediatas.
@@ -409,11 +408,9 @@ Global-Time/
 ├── en/, es/, pt-pt/, …    # versões traduzidas, geradas por npm run gerar
 ├── 404.html, offline.html
 ├── api/hora.js            # Vercel Function: timestamp do servidor (no-store)
-├── api/conta.js           # contas: cadastro, login, sessão, exclusão
-├── api/eventos.js         # eventos pessoais da conta
 ├── api/feriados.js        # feriados de outros países (Nager.Date)
 ├── api/clima.js           # clima, previsão e busca de cidades (Open-Meteo, Nominatim)
-├── api/_lib/              # HTTP, Upstash/memória, senhas e sessões (não é rota)
+├── api/_lib/              # utilidades HTTP e consultas externas (não é rota)
 ├── estilos/app.css        # design system + estilos de todas as páginas
 ├── scripts/
 │   ├── tema-inicial.js    # aplica o tema antes da pintura (script clássico)

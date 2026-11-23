@@ -13,7 +13,7 @@
 // "Atualizar" (mensagem ATIVAR_AGORA). Se ninguém clicar, ela assume quando
 // todas as abas do site forem fechadas — ninguém fica preso a uma versão.
 
-const VERSAO = "4244c94eef7c";
+const VERSAO = "c5ef4cf8a804";
 const CACHE = `globaltime-${VERSAO}`;
 const TEMPO_LIMITE_REDE_MS = 3500;
 
@@ -25,6 +25,7 @@ const PRECACHE = [
   "/assets/icones.svg",
   "/assets/icones/icone-192.png",
   "/assets/icones/icone-96.png",
+  "/assets/marca/brasil-time.png",
   "/assets/marca/simbolo-branco.png",
   "/assets/marca/simbolo-preto.png",
   "/calculadoras",
@@ -79,8 +80,9 @@ const PRECACHE = [
   "/scripts/nucleo/calculos.js",
   "/scripts/nucleo/calendario.js",
   "/scripts/nucleo/clima.js",
-  "/scripts/nucleo/conta.js",
   "/scripts/nucleo/contagem-datas.js",
+  "/scripts/nucleo/era.js",
+  "/scripts/nucleo/eventos-locais.js",
   "/scripts/nucleo/eventos.js",
   "/scripts/nucleo/feriados-paises.js",
   "/scripts/nucleo/feriados.js",

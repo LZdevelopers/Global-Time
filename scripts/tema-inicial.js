@@ -3,6 +3,7 @@
 //  - aplica o tema salvo ou, sem escolha salva, o do sistema/navegador,
 //    evitando o "piscar" do tema errado;
 //  - marca que há JavaScript, para estilos que dependem dele;
+//  - aplica o visual do antigo Brasil Time, se o easter egg estiver ativo;
 //  - nas páginas 404 e offline (as únicas traduzidas no navegador; as demais
 //    já vêm traduzidas no HTML), se a interface provavelmente não for em
 //    português do Brasil, esconde o conteúdo até scripts/i18n/index.js
@@ -20,6 +21,12 @@
     tema = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   raiz.setAttribute("data-theme", tema);
+  // Easter egg: visual do antigo Brasil Time (ver scripts/nucleo/era.js).
+  try {
+    if (localStorage.getItem("gt:era") === "brasil-time") raiz.setAttribute("data-era", "brasil-time");
+  } catch (erro) {
+    /* sem armazenamento: visual atual */
+  }
   var pagina = document.querySelector('meta[name="gt:pagina"]');
   if (!pagina || (pagina.content !== "404" && pagina.content !== "offline")) return;
   var prefixo = location.pathname.split("/")[1] || "";
