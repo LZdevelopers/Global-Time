@@ -125,8 +125,12 @@ function blocoHead(pagina, codigo = IDIOMA_PADRAO) {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE.nome,
-      alternateName: "Global Time",
-      url: urlAbsoluta(pagina, codigo),
+      // Nomes de reserva, em ordem: se o Google não aceitar "GlobalTime" como
+      // nome do site, mostra um destes em vez do domínio pai (lzdev.com.br).
+      alternateName: ["Global Time", "global-time.lzdev.com.br"],
+      // Sempre a página inicial principal, também nas versões traduzidas: o
+      // Google lê um só nome por site (subdomínio).
+      url: `${SITE_URL}/`,
       description: textoEm(codigo, "site.descricao"),
       inLanguage: codigo,
     };
